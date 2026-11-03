@@ -367,11 +367,14 @@ bool server_t<request_container_t, request_info_t>::enqueue(const zmq::message_t
   return true;
 }
 
+
 template <class request_container_t, class request_info_t>
 bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t& info,
                                                             const zmq::message_t& response) {
+  const auto key = static_cast<typename decltype(this->requests)::key_type>(info);
+
   // find the request
-  auto request = requests.find(static_cast<typename decltype(requests)::key_type>(info));
+  auto request = requests.find(key);
   if (request == requests.cend())
     return false;
   // reply to the client with the response or an error however, if sending the identity frame failed
@@ -381,15 +384,27 @@ bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t
     logging::ERROR("Server failed to dequeue request");
   else if (log)
     info.log(response.size());
+
+  // remove successfully responded request from the enqueued list
+  auto session = sessions.find(request->second);
+  if (session != sessions.end()) {
+    session->second.enqueued.remove(key);
+  }
+
   // cleanup and if its not keep alive close the session
   // if sending the identity frame fails, we cannot send the disconnect message or it will hang the
   // entire socket
   if (!info.keep_alive() && client.send(request->second, ZMQ_DONTWAIT | ZMQ_SNDMORE) &&
       client.send(static_cast<const void*>(""), 0, ZMQ_DONTWAIT)) {
-    auto session = sessions.find(request->second);
-    for (auto id_time_stamp : session->second.enqueued)
-      interrupt.send(static_cast<void*>(&id_time_stamp), sizeof(id_time_stamp), ZMQ_DONTWAIT);
-    sessions.erase(session);
+    // send interrupt to ACTIVE requests in the session only
+    if (session != sessions.end()) {
+      for (auto id_time_stamp : session->second.enqueued) {
+        if (requests.erase(id_time_stamp)) {
+          interrupt.send(static_cast<void*>(&id_time_stamp), sizeof(id_time_stamp), ZMQ_DONTWAIT);
+        }
+      }
+      sessions.erase(session);
+    }
   }
   requests.erase(request);
   return true;
