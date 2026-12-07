@@ -370,9 +370,8 @@ bool server_t<request_container_t, request_info_t>::enqueue(const zmq::message_t
 template <class request_container_t, class request_info_t>
 bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t& info,
                                                             const zmq::message_t& response) {
-  const auto key = static_cast<typename decltype(this->requests)::key_type>(info);
-
   // find the request
+  const auto key = static_cast<typename decltype(this->requests)::key_type>(info);
   auto request = requests.find(key);
   if (request == requests.cend())
     return false;
