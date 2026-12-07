@@ -367,7 +367,6 @@ bool server_t<request_container_t, request_info_t>::enqueue(const zmq::message_t
   return true;
 }
 
-
 template <class request_container_t, class request_info_t>
 bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t& info,
                                                             const zmq::message_t& response) {
