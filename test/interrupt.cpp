@@ -48,15 +48,6 @@ busy_work(const std::list<zmq::message_t>&, void*, worker_t::interrupt_function_
   while (true) {}
 }
 
-worker_t::result_t
-echo_work(const std::list<zmq::message_t>& job, void*, worker_t::interrupt_function_t&) {
-  auto request =
-      netstring_entity_t::from_string(static_cast<const char*>(job.front().data()), job.front().size());
-  worker_t::result_t result{false, {}, {}};
-  result.messages.emplace_back(netstring_entity_t::to_string(request.body));
-  return result;
-}
-
 void test_early() {
   zmq::context_t context;
 
@@ -219,11 +210,18 @@ void test_stale_enqueued() {
   proxy.detach();
 
   // echo worker
-  std::thread worker(std::bind(&worker_t::work, 
-                      worker_t(context, "inproc://test_stale_proxy_downstream",
-                                        "inproc://dev_null", 
-                                        "inproc://test_stale_results",
-                                        "inproc://test_stale_interrupt", echo_work)));
+  std::thread worker(
+      std::bind(&worker_t::work,
+                worker_t(context, "inproc://test_stale_proxy_downstream", "inproc://dev_null",
+                         "inproc://test_stale_results", "inproc://test_stale_interrupt",
+                         [](const std::list<zmq::message_t>& job, void*,
+                            worker_t::interrupt_function_t&) -> worker_t::result_t {
+                           auto request = netstring_entity_t::from_string(
+                               static_cast<const char*>(job.front().data()), job.front().size());
+                           worker_t::result_t result{false, {}, {}};
+                           result.messages.emplace_back(netstring_entity_t::to_string(request.body));
+                           return result;
+                         })));
   worker.detach();
 
   // subscribe to interrupt publications from the server
