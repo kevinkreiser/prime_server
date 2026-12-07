@@ -233,7 +233,7 @@ void test_stale_enqueued() {
 
   // client: do 3 requests/responses cycles and then hang up
   zmq::socket_t* client = new zmq::socket_t(context, ZMQ_STREAM);
-  client->connect("tcp://127.0.0.1:15706");
+  client->connect("tcp://127.0.0.1:15710");
   client->recv_all(0);
   uint8_t identity[256];
   size_t identity_size = sizeof(identity);
