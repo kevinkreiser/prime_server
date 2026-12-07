@@ -389,20 +389,18 @@ bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t
     session->second.enqueued.remove(key);
   }
 
-  // cleanup and if its not keep alive close the session
+  // cleanup (active requests only) but if its not keep alive close the session too
   // if sending the identity frame fails, we cannot send the disconnect message or it will hang the
   // entire socket
-  if (!info.keep_alive() && client.send(request->second, ZMQ_DONTWAIT | ZMQ_SNDMORE) &&
+  if (!info.keep_alive() && session != sessions.end() &&
+      client.send(request->second, ZMQ_DONTWAIT | ZMQ_SNDMORE) &&
       client.send(static_cast<const void*>(""), 0, ZMQ_DONTWAIT)) {
-    // send interrupt to ACTIVE requests in the session only
-    if (session != sessions.end()) {
-      for (auto id_time_stamp : session->second.enqueued) {
-        if (requests.erase(id_time_stamp)) {
-          interrupt.send(static_cast<void*>(&id_time_stamp), sizeof(id_time_stamp), ZMQ_DONTWAIT);
-        }
+    for (auto id_time_stamp : session->second.enqueued) {
+      if (requests.erase(id_time_stamp)) {
+        interrupt.send(static_cast<void*>(&id_time_stamp), sizeof(id_time_stamp), ZMQ_DONTWAIT);
       }
-      sessions.erase(session);
     }
+    sessions.erase(session);
   }
   requests.erase(request);
   return true;
