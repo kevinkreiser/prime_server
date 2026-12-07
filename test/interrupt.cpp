@@ -197,7 +197,7 @@ void test_stale_enqueued() {
 
   // server
   std::thread server(std::bind(&netstring_server_t::serve,
-                               netstring_server_t(context, "tcp://127.0.0.1:15706",
+                               netstring_server_t(context, "tcp://127.0.0.1:15710",
                                                   "inproc://test_stale_proxy_upstream",
                                                   "inproc://test_stale_results",
                                                   "inproc://test_stale_interrupt", false)));
