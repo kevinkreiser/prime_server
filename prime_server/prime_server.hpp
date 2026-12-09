@@ -2,8 +2,8 @@
 
 // some version info
 #define PRIME_SERVER_VERSION_MAJOR 0
-#define PRIME_SERVER_VERSION_MINOR 13
-#define PRIME_SERVER_VERSION_PATCH 2
+#define PRIME_SERVER_VERSION_MINOR 14
+#define PRIME_SERVER_VERSION_PATCH 0
 
 #include <cstddef>
 #include <cstdint>

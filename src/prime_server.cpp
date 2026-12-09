@@ -356,8 +356,9 @@ bool server_t<request_container_t, request_info_t>::enqueue(const zmq::message_t
       parsed_request.log(info.id);
 
     // remember we are working on it
-    request.enqueued.emplace_back(static_cast<typename decltype(requests)::key_type>(info));
-    requests.emplace(request.enqueued.back(), requester);
+    const auto key = static_cast<typename decltype(requests)::key_type>(info);
+    request.enqueued.emplace(key);
+    requests.emplace(key, requester);
     request_history.emplace_back(std::move(info));
 
     // if it was a health check we reply immediately
@@ -386,7 +387,7 @@ bool server_t<request_container_t, request_info_t>::dequeue(const request_info_t
   // remove successfully responded request from the enqueued list
   auto session = sessions.find(request->second);
   if (session != sessions.end()) {
-    session->second.enqueued.remove(key);
+    session->second.enqueued.erase(key);
   }
 
   // cleanup (active requests only) but if its not keep alive close the session too

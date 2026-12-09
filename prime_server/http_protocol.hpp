@@ -10,6 +10,7 @@
 #include <list>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 // winnt.h defines DELETE as a macro (access right flag)
 #ifdef DELETE
@@ -155,7 +156,7 @@ public:
   };
 
   // TODO: fix this when we refactor to avoid subclassing the server
-  std::list<uint64_t> enqueued;
+  std::unordered_set<uint64_t> enqueued;
 
 protected:
   std::string log_line;
