@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <unordered_set>
 
 namespace prime_server {
 
@@ -44,7 +45,7 @@ struct netstring_entity_t {
   size_t body_length;
 
   // TODO: fix this when we refactor to avoid subclassing the server
-  std::list<uint64_t> enqueued;
+  std::unordered_set<uint64_t> enqueued;
 };
 
 class netstring_client_t : public client_t {
