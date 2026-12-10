@@ -31,8 +31,8 @@ public:
   // easier to test with straight up strings
   bool enqueue(const std::string& requester, const std::string& message, http_request_t& request) {
     last_responses.clear(); // you should have checked what was dequeued before calling this again
-    zmq::message_t r(&const_cast<char&>(requester.front()), requester.size(), [](void*, void*) {});
-    zmq::message_t m(&const_cast<char&>(message.front()), message.size(), [](void*, void*) {});
+    zmq::message_t r(const_cast<char*>(requester.data()), requester.size(), [](void*, void*) {});
+    zmq::message_t m(const_cast<char*>(message.data()), message.size(), [](void*, void*) {});
     return http_server_t::enqueue(r, m, request);
   }
   // remember the last response that was sent
