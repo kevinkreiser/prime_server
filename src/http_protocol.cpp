@@ -13,6 +13,9 @@ namespace {
 const std::string CONTENT_LENGTH("\r\nContent-Length: ");
 const std::string DOUBLE_RETURN("\r\n\r\n");
 
+// per rfc, header names and the values we check are case insensitive
+const caseless_predicates_t caseless_equal{};
+
 std::string url_encode(const std::string& unencoded) {
   char* encoded = curl_escape(unencoded.c_str(), static_cast<int>(unencoded.size()));
   if (encoded == nullptr)
@@ -267,10 +270,12 @@ http_request_info_t http_request_t::to_info(uint32_t id) const {
   return http_request_info_t{id,
                              static_cast<uint32_t>(difftime(time(nullptr), 0) + .5),
                              static_cast<uint16_t>(version == "HTTP/1.0" ? 0 : 1),
-                             static_cast<uint16_t>(connection_header != headers.end() &&
-                                                   connection_header->second == "Keep-Alive"),
-                             static_cast<uint16_t>(connection_header != headers.end() &&
-                                                   connection_header->second == "Close"),
+                             static_cast<uint16_t>(
+                                 connection_header != headers.end() &&
+                                 caseless_equal(connection_header->second, "Keep-Alive")),
+                             static_cast<uint16_t>(
+                                 connection_header != headers.end() &&
+                                 caseless_equal(connection_header->second, "Close")),
                              0,
                              0};
 }
@@ -479,7 +484,7 @@ http_request_t::from_stream(const char* start, size_t length, size_t max_size) {
             state = BODY;
           } // streaming chunks
           else if (state != TRAILER && (value = headers.find("Transfer-Encoding")) != headers.end() &&
-                   value->second == "chunked") {
+                   caseless_equal(value->second, "chunked")) {
             state = CHUNK_LENGTH;
           } // simple GET or end of TRAILER
           else {
@@ -660,7 +665,7 @@ std::list<http_response_t> http_response_t::from_stream(const char* start, size_
             state = BODY;
           } // streaming chunks
           else if (state != TRAILER && (value = headers.find("Transfer-Encoding")) != headers.end() &&
-                   value->second == "chunked") {
+                   caseless_equal(value->second, "chunked")) {
             state = CHUNK_LENGTH;
           } else {
             responses.emplace_back(code, message, body, headers, version);
@@ -716,7 +721,7 @@ std::string http_response_t::generic(uint16_t code,
   response += "\r\n";
 
   for (const auto& header : headers) {
-    if (header.first == "Content-Length")
+    if (caseless_equal(header.first, "Content-Length"))
       continue;
     response += header.first;
     response += ": ";
