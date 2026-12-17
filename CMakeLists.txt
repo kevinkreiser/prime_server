@@ -149,7 +149,11 @@ set_target_properties(prime_server PROPERTIES
 	VERSION ${PROJECT_VERSION})
 
 # Install paths
-set(pkgconfigdir "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+  set(pkgconfigdir "libdata/pkgconfig")
+else()
+  set(pkgconfigdir "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+endif()
 set(VERSION ${PROJECT_VERSION})
 
 install(TARGETS prime_server
