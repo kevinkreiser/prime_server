@@ -53,4 +53,4 @@ echo "registry commit $new"
 
 git push origin HEAD:master
 
-echo "valhalla baseline sha: $new"
+echo "downstream projects should use baseline sha: $new"
