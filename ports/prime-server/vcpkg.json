@@ -1,6 +1,6 @@
 {
   "name": "prime-server",
-  "version-semver": "0.12.0",
+  "version-semver": "0.14.1",
   "description": "Non-blocking (web)server API for distributed computing and SOA based on zeromq",
   "homepage": "https://github.com/kevinkreiser/prime_server",
   "license": "BSD-2-Clause",
