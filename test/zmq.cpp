@@ -204,6 +204,8 @@ void test_batch_overflow() {
   dealer.setsockopt(ZMQ_RCVHWM, &disabled, sizeof(disabled));
   router.setsockopt(ZMQ_SNDHWM, &disabled, sizeof(disabled));
   router.setsockopt(ZMQ_RCVHWM, &disabled, sizeof(disabled));
+  // the server closes before reading everything, dont wait for the unsent messages
+  client.setsockopt(ZMQ_LINGER, &disabled, sizeof(disabled));
   client.connect("tcp://127.0.0.1:15700");
   server.bind("tcp://127.0.0.1:15700");
   dealer.connect("inproc://test_router_dealer");
